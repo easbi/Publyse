@@ -35,14 +35,14 @@ class SendReviewerAssignmentNotificationJob implements ShouldQueue
             'notification_id' => $notification?->id,
             'reviewer_id' => $notification?->reviewer_id,
             'publication_id' => $notification?->publication_id,
-            'number' => $this->details['no_hp'] ?? null,
+            'target' => $this->details['no_hp'] ?? null,
         ]);
 
         $token = env('API_WA_TOKEN');
         $curl = curl_init();
 
         curl_setopt_array($curl, [
-            CURLOPT_URL => 'https://app.ruangwa.id/api/send_message',
+            CURLOPT_URL => 'https://api.fonnte.com/send',
             CURLOPT_RETURNTRANSFER => true,
             CURLOPT_ENCODING => '',
             CURLOPT_MAXREDIRS => 10,
@@ -50,17 +50,22 @@ class SendReviewerAssignmentNotificationJob implements ShouldQueue
             CURLOPT_FOLLOWLOCATION => true,
             CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
             CURLOPT_CUSTOMREQUEST => 'POST',
-            CURLOPT_POSTFIELDS => http_build_query([
-                'token' => $token,
-                'number' => $this->details['no_hp'],
-                'message' => $this->details['message'],
-            ]),
+            CURLOPT_POSTFIELDS => [
+                'target' => (string) ($this->details['no_hp'] ?? ''),
+                'message' => (string) ($this->details['message'] ?? ''),
+                'countryCode' => '62',
+            ],
+            CURLOPT_HTTPHEADER => [
+                'Authorization: ' . $token,
+            ],
         ]);
 
         $response = curl_exec($curl);
 
         if (curl_errno($curl)) {
             $errorMessage = 'Curl error: ' . curl_error($curl);
+            curl_close($curl);
+
             Log::error($errorMessage, ['notification_id' => $notification?->id]);
             if ($notification) {
                 $notification->update([
@@ -68,11 +73,20 @@ class SendReviewerAssignmentNotificationJob implements ShouldQueue
                     'last_error' => $errorMessage,
                 ]);
             }
-        } else {
-            Log::info('Response from WA API', [
-                'notification_id' => $notification?->id,
-                'response' => $response,
-            ]);
+            return;
+        }
+
+        curl_close($curl);
+
+        Log::info('Response from WA API', [
+            'notification_id' => $notification?->id,
+            'response' => $response,
+        ]);
+
+        $decoded = is_string($response) ? json_decode($response, true) : null;
+        $isSuccess = is_array($decoded) && (($decoded['status'] ?? false) === true);
+
+        if ($isSuccess) {
             if ($notification) {
                 $notification->update([
                     'status' => 'sent',
@@ -80,8 +94,14 @@ class SendReviewerAssignmentNotificationJob implements ShouldQueue
                     'sent_at' => now(),
                 ]);
             }
+        } else {
+            $reason = is_array($decoded) ? ($decoded['reason'] ?? ($decoded['detail'] ?? 'Fonnte status false')) : 'Invalid JSON response';
+            if ($notification) {
+                $notification->update([
+                    'status' => 'failed',
+                    'last_error' => (string) $reason,
+                ]);
+            }
         }
-
-        curl_close($curl);
     }
 }
