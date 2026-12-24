@@ -75,6 +75,15 @@ class User extends Authenticatable
     }
 
     /**
+     * Notifikasi lonceng di dalam sistem untuk user ini.
+     * (Nama bukan "notifications" agar tidak bentrok dengan trait Notifiable.)
+     */
+    public function userNotifications()
+    {
+        return $this->hasMany(UserNotification::class);
+    }
+
+    /**
      * Dokumen yang diunggah oleh user ini.
      */
     public function documents()

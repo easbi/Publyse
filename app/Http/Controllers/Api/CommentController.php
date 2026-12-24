@@ -8,6 +8,7 @@ use App\Models\Comment;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use App\Models\Document;
+use App\Services\InAppNotifier;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -118,6 +119,35 @@ class CommentController extends Controller
         Log::info("Comment created successfully [{$requestId}]", [
             'comment_id' => $comment->id
         ]);
+
+        // Notifikasi lonceng: pembuat publikasi diberi tahu ada pemeriksaan,
+        // pemilik komentar induk diberi tahu ada balasan. Pelaku sendiri
+        // tidak dinotifikasi (ditangani InAppNotifier).
+        $publication = $document->publication;
+        $actorName = InAppNotifier::actorName(auth()->user());
+        if (!empty($validated['parent_id'])) {
+            InAppNotifier::send(
+                [$parentComment->user_id, $publication->creator_id],
+                auth()->user(),
+                'comment_reply',
+                'Balasan komentar',
+                "{$actorName} membalas komentar pada publikasi \"{$publication->name}\".",
+                $publication,
+                $comment,
+                route('publications.show', $publication)
+            );
+        } else {
+            InAppNotifier::send(
+                [$publication->creator_id],
+                auth()->user(),
+                'comment_created',
+                'Poin pemeriksaan baru',
+                "{$actorName} memberi poin pemeriksaan pada publikasi \"{$publication->name}\" halaman {$comment->page_number}.",
+                $publication,
+                $comment,
+                route('publications.show', $publication)
+            );
+        }
 
         try {
             $this->autoKirimKeAplikasiB(auth()->user());
@@ -247,6 +277,21 @@ class CommentController extends Controller
         // Update status dan simpan
         $comment->status = $validated['status'];
         $comment->save();
+
+        // Notifikasi lonceng ke pemilik komentar dan pembuat publikasi.
+        $publication = $comment->document->publication;
+        $actorName = InAppNotifier::actorName(auth()->user());
+        $statusLabel = $validated['status'] === 'done' ? 'selesai' : 'dibuka kembali';
+        InAppNotifier::send(
+            [$comment->user_id, $publication->creator_id],
+            auth()->user(),
+            'comment_status',
+            $validated['status'] === 'done' ? 'Poin pemeriksaan selesai' : 'Poin pemeriksaan dibuka kembali',
+            "{$actorName} menandai poin pemeriksaan pada publikasi \"{$publication->name}\" halaman {$comment->page_number} sebagai {$statusLabel}.",
+            $publication,
+            $comment,
+            route('publications.show', $publication)
+        );
 
         // Kirim respons sukses
         return response()->json(['message' => 'Status berhasil diperbarui.']);

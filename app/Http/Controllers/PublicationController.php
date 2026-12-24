@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 use App\Models\ReviewerAssignmentNotification;
+use App\Services\InAppNotifier;
 use App\Models\User;
 use App\Models\Publication;
 use App\Models\Document;
@@ -302,6 +303,20 @@ class PublicationController extends Controller
                 'status' => 'pending',
                 'message' => $message,
             ]);
+
+            // Notifikasi lonceng di dalam sistem, pendamping notifikasi WA.
+            InAppNotifier::send(
+                [$reviewer->id],
+                auth()->user(),
+                'reviewer_assigned',
+                'Penugasan pemeriksa',
+                'Anda ditugaskan memeriksa publikasi "' . $publication->name . '" oleh '
+                    . InAppNotifier::actorName(auth()->user())
+                    . '. Deadline pemeriksaan: ' . $deadline . '.',
+                $publication,
+                null,
+                $publicationUrl
+            );
         }
 
         // Alihkan kembali ke halaman daftar dengan pesan sukses

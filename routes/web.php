@@ -5,6 +5,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Api\CommentController;
 use App\Http\Controllers\DocumentController;
 use App\Http\Controllers\SuperilisController;
+use App\Http\Controllers\NotificationController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
 
@@ -45,6 +46,11 @@ Route::get('/publications/{publication}/summary', [PublicationController::class,
     ->name('publications.summary');
 
 Route::middleware('auth')->group(function () {
+    // Notifikasi lonceng di dalam sistem
+    Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
+    Route::post('/notifications/read-all', [NotificationController::class, 'markAllRead'])->name('notifications.readAll');
+    Route::post('/notifications/{notification}/read', [NotificationController::class, 'markRead'])->name('notifications.read');
+
     // Route untuk menampilkan semua publikasi
     Route::get('/publications', [PublicationController::class, 'index'])->name('publications.index');
 
