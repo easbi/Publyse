@@ -41,7 +41,7 @@
                                     {{-- Tampilan untuk Admin dengan tooltip --}}
                                     @if(isset($isAdmin) && $isAdmin)
                                         <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">
-                                            Dibuat oleh: {{ $publication->creator->fullname ?? 'N/A' }}
+                                            Dibuat oleh: {{ $publication->creator->fullname ?? 'PJ belum ditentukan' }}
                                         </p>
                                         <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">
                                             Jumlah Pemeriksa:
@@ -121,7 +121,7 @@
                                 <div class="p-4 border rounded-lg dark:border-gray-700">
                                     <p class="font-semibold">{{ $publication->name }}</p>
                                     <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">
-                                        Dibuat oleh: {{ $publication->creator->fullname ?? 'N/A' }}
+                                        Dibuat oleh: {{ $publication->creator->fullname ?? 'PJ belum ditentukan' }}
                                     </p>
 
                                     {{-- Tampilan jumlah pemeriksa untuk Admin dengan tooltip --}}

@@ -353,7 +353,7 @@
                         <div>
                             <label for="tipe_buku" class="block text-sm font-medium text-gray-700 mb-1">Tipe Buku</label>
                             <select name="tipe_buku" id="tipe_buku" class="form-select w-full">
-                                <option value="ARC" {{ old('tipe_buku') == 'ARC' ? 'selected' : '' }}>ARC</option>
+                                <option value="ARC" {{ old('tipe_buku', ($publication->type ?? null) === 'arc' ? 'ARC' : null) == 'ARC' ? 'selected' : '' }}>ARC</option>
                                 <option value="Non-ARC" {{ old('tipe_buku') == 'Non-ARC' ? 'selected' : '' }}>Non-ARC
                                 </option>
                             </select>

@@ -17,7 +17,7 @@ class PublicationController extends Controller
      */
     public function index()
     {
-        $publications = Publication::latest()->get();
+        $publications = Publication::withCount('documents')->latest()->get();
         // dd($publications);
         return view('publications.index', compact('publications'));
     }
@@ -103,7 +103,8 @@ class PublicationController extends Controller
         $validated = $request->validate([
             'name' => 'required|string|max:200',
             'release_date' => 'required|date',
-            'review_deadline' => 'required|date|after_or_equal:today',
+            // Boleh kosong: publikasi ARC bisa belum punya tanggal pemeriksaan.
+            'review_deadline' => 'nullable|date',
         ]);
 
         $publication->update($validated);

@@ -61,11 +61,15 @@ class CommentController extends Controller
 
         // --- LOGIKA PEMERIKSAAN BATAS WAKTU ---
 
+        // Tanpa tanggal pemeriksaan, komentar tidak terkunci tanggal
+        // (publikasi ARC boleh didaftarkan tanpa deadline, 2026-12-24).
+        $reviewDeadline = $document->publication->review_deadline;
+
         // Set batas waktu ke akhir hari (23:59:59) sebelum membandingkan
-        $deadline = Carbon::parse($document->publication->review_deadline)->endOfDay();
+        $deadline = $reviewDeadline ? Carbon::parse($reviewDeadline)->endOfDay() : null;
 
         // Cek jika waktu saat ini sudah melewati akhir hari dari tanggal deadline
-        if (Carbon::now()->isAfter($deadline)) {
+        if ($deadline && Carbon::now()->isAfter($deadline)) {
             // Jika sudah lewat, kirim respons error 403 (Forbidden)
             return response()->json(['message' => 'Batas waktu pemeriksaan untuk publikasi ini telah berakhir.'], 403);
         }

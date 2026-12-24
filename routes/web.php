@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\CommentController;
 use App\Http\Controllers\DocumentController;
 use App\Http\Controllers\SuperilisController;
 use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\ArcRegistrationController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
 
@@ -50,6 +51,18 @@ Route::middleware('auth')->group(function () {
     Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
     Route::post('/notifications/read-all', [NotificationController::class, 'markAllRead'])->name('notifications.readAll');
     Route::post('/notifications/{notification}/read', [NotificationController::class, 'markRead'])->name('notifications.read');
+
+    // Pendaftaran publikasi ARC, khusus admin (2026-12-24)
+    Route::middleware('can:admin-access')->prefix('pendaftaran-arc')->name('arc.')->group(function () {
+        Route::get('/', [ArcRegistrationController::class, 'index'])->name('index');
+        Route::get('/manual', [ArcRegistrationController::class, 'createManual'])->name('manual');
+        Route::post('/manual', [ArcRegistrationController::class, 'storeManual'])->name('manual.store');
+        Route::get('/impor', [ArcRegistrationController::class, 'importForm'])->name('import');
+        Route::post('/impor/pratinjau', [ArcRegistrationController::class, 'previewImport'])->name('import.preview');
+        Route::post('/impor/konfirmasi', [ArcRegistrationController::class, 'confirmImport'])->name('import.confirm');
+        Route::get('/template', [ArcRegistrationController::class, 'template'])->name('template');
+        Route::patch('/{publication}/pengaturan', [ArcRegistrationController::class, 'updateSettings'])->name('settings.update');
+    });
 
     // Route untuk menampilkan semua publikasi
     Route::get('/publications', [PublicationController::class, 'index'])->name('publications.index');

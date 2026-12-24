@@ -34,7 +34,7 @@
                 <!-- Batas Pemeriksaan -->
                 <div class="mb-6">
                     <label for="review_deadline" class="block text-sm font-medium text-gray-700">Batas Waktu Pemeriksaan</label>
-                    <input type="date" name="review_deadline" id="review_deadline" value="{{ old('review_deadline', $publication->review_deadline) }}" required
+                    <input type="date" name="review_deadline" id="review_deadline" value="{{ old('review_deadline', $publication->review_deadline) }}"
                            class="mt-1 block w-full rounded-md border-gray-300 shadow-sm">
                     @error('review_deadline')
                         <p class="mt-2 text-sm text-red-600">{{ $message }}</p>

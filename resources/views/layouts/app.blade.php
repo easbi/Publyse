@@ -37,6 +37,11 @@
                             <a href="{{ route('publications.index') }}" class="inline-flex items-center px-1 pt-1 border-b-2 {{ request()->routeIs('publications.*') ? 'border-indigo-400 text-gray-900' : 'border-transparent text-gray-500 hover:border-gray-300' }} text-sm font-medium leading-5 transition duration-150 ease-in-out">
                                 Daftar Publikasi
                             </a>
+                            @can('admin-access')
+                            <a href="{{ route('arc.index') }}" class="inline-flex items-center px-1 pt-1 border-b-2 {{ request()->routeIs('arc.*') ? 'border-indigo-400 text-gray-900' : 'border-transparent text-gray-500 hover:border-gray-300' }} text-sm font-medium leading-5 transition duration-150 ease-in-out">
+                                Pendaftaran ARC
+                            </a>
+                            @endcan
                         </div>
                         @endauth
                     </div>
@@ -144,6 +149,9 @@
                 <div class="pt-2 pb-3 space-y-1">
                     <a href="{{ route('dashboard') }}" class="block pl-3 pr-4 py-2 border-l-4 {{ request()->routeIs('dashboard') ? 'border-indigo-400 bg-indigo-50' : 'border-transparent text-gray-600 hover:bg-gray-50' }} text-base font-medium">Dashboard</a>
                     <a href="{{ route('publications.index') }}" class="block pl-3 pr-4 py-2 border-l-4 {{ request()->routeIs('publications.*') ? 'border-indigo-400 bg-indigo-50' : 'border-transparent text-gray-600 hover:bg-gray-50' }} text-base font-medium">Daftar Publikasi</a>
+                    @can('admin-access')
+                    <a href="{{ route('arc.index') }}" class="block pl-3 pr-4 py-2 border-l-4 {{ request()->routeIs('arc.*') ? 'border-indigo-400 bg-indigo-50' : 'border-transparent text-gray-600 hover:bg-gray-50' }} text-base font-medium">Pendaftaran ARC</a>
+                    @endcan
                 </div>
 
                 <!-- Opsi Pengguna Mobile -->

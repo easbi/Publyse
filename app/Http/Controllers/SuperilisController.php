@@ -61,6 +61,13 @@ class SuperilisController extends Controller
         $templateProcessor->setValue('tipe_buku', $validated['tipe_buku']);
         $templateProcessor->setValue('tanggal_surat_formatted', $tanggal->isoFormat('D MMMM YYYY'));
 
+        // Tandai publikasi siap rilis untuk status di daftar ARC.
+        // Dijaga Schema::hasColumn agar aman bila kode ter-deploy
+        // sebelum migrasi pendaftaran ARC dijalankan.
+        if (\Illuminate\Support\Facades\Schema::hasColumn('publications', 'ready_at')) {
+            $publication->forceFill(['ready_at' => now()])->save();
+        }
+
         // 6. Siapkan nama file untuk di-download
         $fileName = 'Surat Persetujuan - ' . $publication->name . '.docx';
 

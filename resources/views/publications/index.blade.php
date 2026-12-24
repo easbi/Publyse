@@ -26,8 +26,15 @@
                         <!-- PERBAIKAN: Kembali ke layout kartu vertikal yang lebih sederhana -->
                         <div class="p-4 border rounded-lg">
                             <div>
-                                <h3 class="font-semibold text-lg">{{ $publication->name }}</h3>
-                                <p class="text-sm text-gray-600">Batas Waktu Review: {{ \Carbon\Carbon::parse($publication->review_deadline)->isoFormat('D MMMM YYYY') }}</p>
+                                <h3 class="font-semibold text-lg">{{ $publication->name }}
+                                    @if (($publication->type ?? null) === 'arc')
+                                        <span class="ml-1 inline-flex items-center rounded-full bg-blue-100 px-2 py-0.5 text-xs font-semibold text-blue-800">ARC {{ $publication->arc_year }}</span>
+                                        @if ($publication->statusLabel() === 'Menunggu naskah')
+                                            <span class="ml-1 inline-flex items-center rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800">Menunggu naskah</span>
+                                        @endif
+                                    @endif
+                                </h3>
+                                <p class="text-sm text-gray-600">Batas Waktu Review: {{ $publication->review_deadline ? \Carbon\Carbon::parse($publication->review_deadline)->isoFormat('D MMMM YYYY') : '—' }}</p>
                             </div>
                             <div class="mt-4 pt-4 border-t flex flex-wrap gap-2">
                                 @can('view-publication', $publication)
