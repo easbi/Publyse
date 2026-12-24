@@ -70,6 +70,82 @@ class Publication extends Model
     }
 
     /**
+     * Filter publikasi berdasarkan tahun efektif: arc_year bila terisi,
+     * selain itu tahun dari release_date. Rentang tanggal dipakai agar
+     * aman di MySQL maupun SQLite (tanpa fungsi YEAR()).
+     */
+    public function scopeTahunEfektif($query, ?int $tahun)
+    {
+        if ($tahun === null) {
+            return $query;
+        }
+
+        return $query->where(function ($q) use ($tahun) {
+            $q->where('publications.arc_year', $tahun)
+                ->orWhere(function ($q2) use ($tahun) {
+                    $q2->whereNull('publications.arc_year')
+                        ->whereBetween('publications.release_date', [
+                            $tahun . '-01-01',
+                            $tahun . '-12-31',
+                        ]);
+                });
+        });
+    }
+
+    /**
+     * Tahun-tahun efektif yang benar-benar ada datanya, urut menurun.
+     * Tahun berjalan selalu disertakan walau belum ada publikasi,
+     * karena itu pilihan bawaan filter.
+     *
+     * @return int[]
+     */
+    public static function daftarTahunEfektif(): array
+    {
+        $tahun = static::query()
+            ->select(['arc_year', 'release_date'])
+            ->get()
+            ->map(function ($publication) {
+                if ($publication->arc_year) {
+                    return (int) $publication->arc_year;
+                }
+
+                return $publication->release_date
+                    ? (int) substr((string) $publication->release_date, 0, 4)
+                    : null;
+            })
+            ->filter()
+            ->push((int) now()->year)
+            ->unique()
+            ->sortDesc()
+            ->values()
+            ->all();
+
+        return $tahun;
+    }
+
+    /**
+     * Baca pilihan filter tahun dari query string (?tahun=2027|semua).
+     * Mengembalikan tahun terpilih, atau null untuk "semua tahun".
+     * Input tidak valid jatuh ke tahun berjalan.
+     */
+    public static function tahunFilterDariInput($input): ?int
+    {
+        if ($input === 'semua') {
+            return null;
+        }
+
+        if (is_string($input) && preg_match('/^\d{4}$/', $input)) {
+            $tahun = (int) $input;
+
+            if ($tahun >= 1900 && $tahun <= 2100) {
+                return $tahun;
+            }
+        }
+
+        return (int) now()->year;
+    }
+
+    /**
      * Status turunan publikasi ARC:
      * surat siap rilis sudah dicetak = Siap rilis, sudah ada naskah =
      * Dalam pemeriksaan, belum ada naskah = Menunggu naskah.

@@ -15,11 +15,22 @@ class PublicationController extends Controller
     /**
      * Menampilkan daftar semua publikasi.
      */
-    public function index()
+    public function index(Request $request)
     {
-        $publications = Publication::withCount('documents')->latest()->get();
-        // dd($publications);
-        return view('publications.index', compact('publications'));
+        // Filter tahun: bawaan tahun berjalan, ?tahun=semua untuk semua.
+        $tahunTerpilih = Publication::tahunFilterDariInput($request->query('tahun'));
+        $daftarTahun = Publication::daftarTahunEfektif();
+
+        $publications = Publication::withCount('documents')
+            ->tahunEfektif($tahunTerpilih)
+            ->latest()
+            ->get();
+
+        return view('publications.index', compact(
+            'publications',
+            'tahunTerpilih',
+            'daftarTahun'
+        ));
     }
 
     /**

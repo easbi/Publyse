@@ -13,9 +13,16 @@
             {{-- Admin indicator --}}
             @if(isset($isAdmin) && $isAdmin)
                 <div class="bg-blue-100 border border-blue-400 text-blue-700 px-4 py-3 rounded mb-4">
-                    <strong>Mode Administrator:</strong> Anda dapat melihat semua publikasi dan detail pemeriksa.
+                    <strong>Mode Administrator:</strong> Anda dapat melihat semua publikasi pada tahun terpilih dan detail pemeriksa.
                 </div>
             @endif
+
+            {{-- Filter tahun publikasi --}}
+            <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg mb-6">
+                <div class="p-4">
+                    @include('publications._filter_tahun', ['action' => route('dashboard')])
+                </div>
+            </div>
 
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
 
@@ -95,7 +102,10 @@
                                 </div>
                             @empty
                                 <p class="text-sm text-gray-500">
-                                    @if(isset($isAdmin) && $isAdmin)
+                                    @if($tahunTerpilih)
+                                        Belum ada publikasi tahun {{ $tahunTerpilih }} di daftar ini.
+                                        Ganti filter tahun di atas untuk melihat publikasi tahun lain.
+                                    @elseif(isset($isAdmin) && $isAdmin)
                                         Belum ada publikasi dalam sistem.
                                     @else
                                         Anda belum membuat publikasi apapun.
@@ -165,7 +175,10 @@
                                 </div>
                             @empty
                                 <p class="text-sm text-gray-500">
-                                    @if(isset($isAdmin) && $isAdmin)
+                                    @if($tahunTerpilih)
+                                        Belum ada tugas pemeriksaan untuk publikasi tahun {{ $tahunTerpilih }}.
+                                        Ganti filter tahun di atas untuk melihat publikasi tahun lain.
+                                    @elseif(isset($isAdmin) && $isAdmin)
                                         Belum ada publikasi dalam sistem.
                                     @else
                                         Tidak ada tugas pemeriksaan untuk Anda saat ini.

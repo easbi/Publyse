@@ -21,6 +21,11 @@
                     </div>
                 @endif
 
+                {{-- Filter tahun publikasi --}}
+                <div class="mb-6">
+                    @include('publications._filter_tahun', ['action' => route('publications.index')])
+                </div>
+
                 <div class="space-y-4">
                     @forelse ($publications as $publication)
                         <!-- PERBAIKAN: Kembali ke layout kartu vertikal yang lebih sederhana -->
@@ -59,7 +64,12 @@
                             </div>
                         </div>
                     @empty
-                        <p>Belum ada publikasi yang ditambahkan.</p>
+                        @if ($tahunTerpilih)
+                            <p>Belum ada publikasi tahun {{ $tahunTerpilih }}.
+                                Ganti filter tahun di atas untuk melihat publikasi tahun lain.</p>
+                        @else
+                            <p>Belum ada publikasi yang ditambahkan.</p>
+                        @endif
                     @endforelse
                 </div>
 
