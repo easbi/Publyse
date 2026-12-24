@@ -4,12 +4,18 @@ namespace App\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
-use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class CorsMiddleware
 {
     /**
      * Handle an incoming request.
+     *
+     * Publyse berjalan satu domain, jadi tidak perlu header CORS longgar
+     * (Access-Control-Allow-Origin: *). Versi sebelumnya juga memanggil
+     * $next($request) dua kali sehingga handler POST dieksekusi dobel —
+     * sangat mungkin akar bug "double save" lama (audit Publyse 2026-12-24).
+     * Middleware ini dipertahankan sebagai pass-through agar pendaftaran di
+     * Kernel tidak perlu diubah; boleh dihapus sekalian di kemudian hari.
      *
      * @param  \Illuminate\Http\Request  $request
      * @param  \Closure(\Illuminate\Http\Request): (\Illuminate\Http\Response|\Illuminate\Http\RedirectResponse)  $next
@@ -17,13 +23,6 @@ class CorsMiddleware
      */
     public function handle(Request $request, Closure $next)
     {
-        $response = $next($request);
-        if ($response instanceof StreamedResponse) {
-            return $response;
-        }
-        return $next($request)
-            ->header('Access-Control-Allow-Origin', '*')
-            ->header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS')
-            ->header('Access-Control-Allow-Headers', 'X-Requested-With, Content-Type, X-Token-Auth, Authorization');
+        return $next($request);
     }
 }

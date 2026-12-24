@@ -14,6 +14,10 @@ class SuperilisController extends Controller
      */
     public function generate(Request $request, Publication $publication)
     {
+        // Otorisasi: hanya pembuat publikasi atau admin yang boleh mencetak surat
+        // pernyataan siap rilis dan memakai nomor surat (audit Publyse 2026-12-24).
+        $this->authorize('manage-publication', $publication);
+
         // 1. Validasi dan simpan data kepala (tidak berubah)
         Carbon::setLocale('id');
         $validated = $request->validate([

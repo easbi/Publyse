@@ -19,7 +19,6 @@ class CommentController extends Controller
         $requestId = $request->get('_debug_request_id', 'unknown');
         Log::info("Comment store request [{$requestId}]", [
             'user_id' => auth()->id(),
-            'content' => substr($request->get('content'), 0, 50),
             'parent_id' => $request->get('parent_id'),
             'timestamp' => now(),
         ]);
@@ -53,8 +52,13 @@ class CommentController extends Controller
             'original_position' => 'nullable|string',
         ]);
 
+        $document = Document::findOrFail($validated['document_id']);
+
+        // Otorisasi: hanya pembuat publikasi, pemeriksa yang ditugaskan, atau admin
+        // yang boleh berkomentar (audit Publyse 2026-12-24).
+        Gate::authorize('view-publication', $document->publication);
+
         // --- LOGIKA PEMERIKSAAN BATAS WAKTU ---
-        $document = Document::find($validated['document_id']);
 
         // Set batas waktu ke akhir hari (23:59:59) sebelum membandingkan
         $deadline = Carbon::parse($document->publication->review_deadline)->endOfDay();
@@ -84,6 +88,9 @@ class CommentController extends Controller
             $parentComment = Comment::find($validated['parent_id']);
             if (!$parentComment) {
                 return response()->json(['message' => 'Komentar induk tidak ditemukan.'], 404);
+            }
+            if ((int) $parentComment->document_id !== (int) $document->id) {
+                return response()->json(['message' => 'Komentar induk berasal dari dokumen lain.'], 422);
             }
             // Warisi atribut dari komentar induk
             $dataToCreate['parent_id'] = $parentComment->id;

@@ -19,19 +19,29 @@ class MainSeeder extends Seeder
      */
     public function run()
     {
+        // Kata sandi akun contoh dibaca dari .env, tidak ditulis di kode
+        // (repo ini publik — audit Publyse 2026-12-24). Isi SEED_PEMBUAT_PASSWORD
+        // dan SEED_PEMERIKSA_PASSWORD hanya di lingkungan lokal/uji.
+        $pembuatPassword = env('SEED_PEMBUAT_PASSWORD');
+        $pemeriksaPassword = env('SEED_PEMERIKSA_PASSWORD');
+        if (!$pembuatPassword || !$pemeriksaPassword) {
+            $this->command->warn('MainSeeder dilewati: SEED_PEMBUAT_PASSWORD / SEED_PEMERIKSA_PASSWORD belum diisi di .env.');
+            return;
+        }
+
         // 1. Buat User Pembuat & Pemeriksa
         $pembuat = User::create([
             'name' => 'Admin Pembuat',
             'nip' => '111111',
             'email' => 'pembuat@bps.go.id',
-            'password' => Hash::make('password'),
+            'password' => Hash::make($pembuatPassword),
         ]);
 
         $pemeriksa = User::create([
             'name' => 'Susi Pemeriksa',
             'nip' => '222222',
             'email' => 'pemeriksa@bps.go.id',
-            'password' => Hash::make('password'),
+            'password' => Hash::make($pemeriksaPassword),
         ]);
 
         // 2. Buat Publikasi baru oleh 'pembuat'

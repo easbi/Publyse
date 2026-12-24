@@ -33,6 +33,11 @@ class User extends Authenticatable
     protected $hidden = [
         'password',
         'remember_token',
+        // Data pribadi tidak ikut terkirim dalam JSON (mis. relasi user pada
+        // komentar). Akses server-side seperti $user->no_hp tetap berfungsi.
+        'email',
+        'no_hp',
+        'nip',
     ];
 
     /**

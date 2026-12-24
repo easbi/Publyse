@@ -20,16 +20,9 @@ use Illuminate\Http\Request;
 */
 
 
-Route::post('/login', function (Request $request) {
-    $credentials = $request->only('email', 'password');
-
-    if (Auth::attempt($credentials)) {
-        $request->session()->regenerate();
-        return response()->json(['message' => 'Login berhasil']);
-    }
-
-    return response()->json(['message' => 'Login gagal'], 401);
-});
+// POST /login ditangani route Breeze di routes/auth.php (dengan throttle
+// percobaan login). Route login kustom tanpa throttle dihapus pada paket
+// perbaikan 1 hasil audit 2026-12-24.
 
 Route::get('/sanctum/csrf-cookie', function () {
     return response()->json(['csrf' => true]);

@@ -521,15 +521,26 @@ const clearSearch = () => {
     searchQuery.value = '';
 };
 
+const escapeHtml = (text) => String(text ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;');
+
 const highlightSearchText = (text) => {
-    if (!searchQuery.value.trim() || !text) {
-        return text;
+    // Isi komentar selalu di-escape dulu: v-html tidak boleh menerima HTML mentah
+    // dari pengguna (pencegahan stored XSS, audit Publyse 2026-12-24).
+    const safeText = escapeHtml(text);
+
+    if (!searchQuery.value.trim() || !safeText) {
+        return safeText;
     }
 
-    const query = searchQuery.value.trim();
+    const query = escapeHtml(searchQuery.value.trim());
     const regex = new RegExp(`(${query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
 
-    return text.replace(regex, '<span class="search-highlight">$1</span>');
+    return safeText.replace(regex, '<span class="search-highlight">$1</span>');
 };
 
 // Watch for prop changes to sync local state
