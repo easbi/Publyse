@@ -19,8 +19,10 @@ class InAppNotifier
 {
     /**
      * Kirim notifikasi ke beberapa penerima sekaligus.
-     * Pelaku tidak pernah menerima notifikasi dari aksinya sendiri,
-     * dan penerima ganda hanya menerima satu notifikasi.
+     * Semua penerima yang disebutkan mendapat notifikasi, termasuk
+     * pelaku sendiri bila ia termasuk pembuat/pemeriksa publikasi
+     * (keputusan Easbi 2026-12-24, agar tidak harus beda akun).
+     * Penerima ganda hanya menerima satu notifikasi.
      *
      * @param  array<int, int|null>  $recipientIds
      */
@@ -38,7 +40,6 @@ class InAppNotifier
             $ids = collect($recipientIds)
                 ->filter()
                 ->map(fn ($id) => (int) $id)
-                ->reject(fn ($id) => $actor && $id === (int) $actor->id)
                 ->unique();
 
             foreach ($ids as $recipientId) {

@@ -120,14 +120,14 @@ class CommentController extends Controller
             'comment_id' => $comment->id
         ]);
 
-        // Notifikasi lonceng: pembuat publikasi diberi tahu ada pemeriksaan,
-        // pemilik komentar induk diberi tahu ada balasan. Pelaku sendiri
-        // tidak dinotifikasi (ditangani InAppNotifier).
+        // Notifikasi lonceng: pembuat dan semua pemeriksa publikasi diberi
+        // tahu ada pemeriksaan/balasan, termasuk pelaku sendiri bila ia
+        // pembuat atau pemeriksa (tidak harus beda akun).
         $publication = $document->publication;
         $actorName = InAppNotifier::actorName(auth()->user());
         if (!empty($validated['parent_id'])) {
             InAppNotifier::send(
-                [$parentComment->user_id, $publication->creator_id],
+                $this->involvedUserIds($publication, [$parentComment->user_id]),
                 auth()->user(),
                 'comment_reply',
                 'Balasan komentar',
@@ -138,7 +138,7 @@ class CommentController extends Controller
             );
         } else {
             InAppNotifier::send(
-                [$publication->creator_id],
+                $this->involvedUserIds($publication),
                 auth()->user(),
                 'comment_created',
                 'Poin pemeriksaan baru',
@@ -278,12 +278,12 @@ class CommentController extends Controller
         $comment->status = $validated['status'];
         $comment->save();
 
-        // Notifikasi lonceng ke pemilik komentar dan pembuat publikasi.
+        // Notifikasi lonceng ke pemilik komentar, pembuat, dan semua pemeriksa.
         $publication = $comment->document->publication;
         $actorName = InAppNotifier::actorName(auth()->user());
         $statusLabel = $validated['status'] === 'done' ? 'selesai' : 'dibuka kembali';
         InAppNotifier::send(
-            [$comment->user_id, $publication->creator_id],
+            $this->involvedUserIds($publication, [$comment->user_id]),
             auth()->user(),
             'comment_status',
             $validated['status'] === 'done' ? 'Poin pemeriksaan selesai' : 'Poin pemeriksaan dibuka kembali',
@@ -295,5 +295,19 @@ class CommentController extends Controller
 
         // Kirim respons sukses
         return response()->json(['message' => 'Status berhasil diperbarui.']);
+    }
+
+    /**
+     * Semua pihak yang terlibat di publikasi: pembuat + seluruh pemeriksa,
+     * ditambah penerima ekstra (mis. pemilik komentar induk).
+     *
+     * @param  array<int, int|null>  $extraIds
+     * @return array<int, int|null>
+     */
+    private function involvedUserIds($publication, array $extraIds = []): array
+    {
+        $reviewerIds = $publication->reviewers()->pluck('users.id')->all();
+
+        return array_merge([$publication->creator_id], $reviewerIds, $extraIds);
     }
 }

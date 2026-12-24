@@ -54,12 +54,13 @@ it('memberi notifikasi ke pembuat saat pemeriksa memberi poin pemeriksaan', func
         ->and($notification->publication_id)->toBe($publication->id)
         ->and($notification->read_at)->toBeNull();
 
-    // Pemeriksa tidak menotifikasi dirinya sendiri.
-    expect(UserNotification::where('user_id', $reviewer->id)->count())->toBe(0);
+    // Pemeriksa yang berkomentar juga menerima notifikasi sebagai pihak
+    // yang terlibat (tidak harus beda akun).
+    expect(UserNotification::where('user_id', $reviewer->id)->count())->toBe(1);
 });
 
-it('tidak memberi notifikasi ke diri sendiri saat pembuat berkomentar', function () {
-    [$creator, , , $document] = buatPublikasiNotifikasi();
+it('memberi notifikasi ke pembuat dan pemeriksa saat pembuat berkomentar', function () {
+    [$creator, $reviewer, , $document] = buatPublikasiNotifikasi();
 
     $this->actingAs($creator)
         ->postJson('/api/comments', [
@@ -71,7 +72,8 @@ it('tidak memberi notifikasi ke diri sendiri saat pembuat berkomentar', function
         ])
         ->assertCreated();
 
-    expect(UserNotification::count())->toBe(0);
+    expect(UserNotification::where('user_id', $creator->id)->count())->toBe(1)
+        ->and(UserNotification::where('user_id', $reviewer->id)->count())->toBe(1);
 });
 
 it('memberi notifikasi ke pemilik komentar saat ada balasan', function () {
