@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-<img src="https://img.shields.io/badge/Laravel-10.x-FF2D20?style=flat&logo=laravel" alt="Laravel Version">
+<img src="https://img.shields.io/badge/Laravel-13.x-FF2D20?style=flat&logo=laravel" alt="Laravel Version">
 <img src="https://img.shields.io/badge/Vue.js-3.x-4FC08D?style=flat&logo=vue.js" alt="Vue.js Version">
 <img src="https://img.shields.io/badge/PDF.js-3.11-FF6B35?style=flat&logo=mozilla" alt="PDF.js Version">
 <img src="https://img.shields.io/badge/Tailwind-3.x-06B6D4?style=flat&logo=tailwindcss" alt="Tailwind CSS">
@@ -39,15 +39,15 @@ Publyse is a sophisticated **Publication Review System** designed to streamline 
 
 ### 🚀 **Technical Excellence**
 - **Vue 3 Composition API** for reactive components
-- **Laravel 10** backend with RESTful API
+- **Laravel 13** backend with RESTful API
 - **MySQL Database** with optimized queries
 - **PDF.js Integration** for client-side PDF rendering
 - **Tailwind CSS** for utility-first styling
 
 ## System Requirements
 
-- **PHP** >= 8.1
-- **Laravel** >= 10.0
+- **PHP** >= 8.3
+- **Laravel** >= 13.0 (PHP >= 8.3)
 - **Node.js** >= 16.0
 - **MySQL** >= 8.0
 - **Modern Browser** with JavaScript enabled
