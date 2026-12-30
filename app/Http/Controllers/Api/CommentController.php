@@ -180,7 +180,7 @@ class CommentController extends Controller
 
         $publicationName = '';
         $publicationId = null;
-        $linkBukti = 'https://sipalink.id/publyse/public/';
+        $linkBukti = url('/');
 
         if ($latestComment && $latestComment->document && $latestComment->document->publication) {
             $publication = $latestComment->document->publication;

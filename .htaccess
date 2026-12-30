@@ -1,0 +1,46 @@
+# Publyse di-deploy sebagai subfolder, aplikasi di ~/public_html/publyse
+# dengan URL https://sipalink.id/publyse (tanpa /public). Berkas ini
+# meneruskan permintaan secara internal ke folder public/, mengalihkan
+# alamat lama /publyse/public/... ke padanannya tanpa /public, dan
+# menolak akses web ke folder sensitif: .env, storage/, vendor/,
+# database/, kode aplikasi, dan sebagainya. Aturannya generik (tidak
+# bergantung nama folder aplikasi).
+
+Options -Indexes
+
+# Lapisan kedua bila mod_rewrite tidak aktif: berkas paling sensitif di
+# folder ini tetap ditolak.
+<FilesMatch "(^\.env(\..*)?$|^composer\.(json|lock)$|^artisan$|^package(-lock)?\.json$)">
+    Require all denied
+</FilesMatch>
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Pengecualian: PDF publikasi memang publik dan URL-nya
+    # /publyse/storage/documents/... (asset('storage/...')), berkasnya
+    # di public/storage/documents/. Teruskan langsung sebelum aturan
+    # sensitif ^storage di bawah memblokirnya.
+    RewriteRule ^storage/documents/(.*)$ public/storage/documents/$1 [L]
+
+    # Folder dan berkas sensitif tidak boleh diakses dari web.
+    RewriteRule ^(\.env.*|storage|vendor|database|app|config|bootstrap|resources|routes|tests|lang|node_modules|composer\.(json|lock)|package(-lock)?\.json|phpunit\.xml|artisan|\.git)(/|$) - [F,L]
+
+    # Alamat lama dengan /public dialihkan permanen ke padanannya tanpa
+    # /public, misalnya /publyse/public/publications/5/summary menjadi
+    # /publyse/publications/5/summary (link bukti KHI lama tetap sampai),
+    # dan /publyse/public/storage/documents/x.pdf menjadi
+    # /publyse/storage/documents/x.pdf.
+    # Syarat THE_REQUEST memastikan hanya permintaan asli dari browser
+    # yang dialihkan, bukan hasil rewrite internal di bawah. Syarat itu
+    # juga tidak menangkap /publications karena sesudah /public harus
+    # ada garis miring, spasi, atau tanda tanya.
+    RewriteCond %{THE_REQUEST} \s[^ ]*/public(/|\s|\?)
+    RewriteCond %{REQUEST_URI} ^(.*)/public(?:/.*)?$
+    RewriteRule ^public(?:/(.*))?$ %1/$1 [R=301,L]
+
+    # Semua permintaan lain diteruskan internal ke public/; alamat di
+    # browser tetap tanpa /public. Aset statis (build/, template/,
+    # storage/documents/ PDF) ikut terlayani dari public/.
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>

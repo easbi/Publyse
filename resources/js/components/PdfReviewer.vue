@@ -182,7 +182,8 @@ const cleanupKeyboardShortcuts = () => {
 };
 
 // axios configuration
-axios.defaults.baseURL = '/app/publyse/public/';
+// Semua URL API datang absolut dari route() di Blade, jadi baseURL
+// tidak diatur di sini.
 axios.defaults.withCredentials = true;
 
 const props = defineProps({
@@ -1095,16 +1096,8 @@ onMounted(async () => {
     console.log("Document:", props.document);
     console.log("API Store URL:", props.apiStoreUrl);
 
-    // CSRF configuration
-    const csrfAxios = axios.create();
-    try {
-        const res = await csrfAxios.get('http://localhost/app/publyse/public/sanctum/csrf-cookie', {
-            withCredentials: true
-        });
-        console.log('✅ CSRF OK:', res.status);
-    } catch (err) {
-        console.error('❌ CSRF error:', err.response?.status, err.message);
-    }
+    // CSRF: token dikirim lewat header X-CSRF-TOKEN dari meta tag
+    // (resources/js/bootstrap.js), tidak perlu ambil csrf-cookie.
 
     // Load PDF
     nextTick(() => {
