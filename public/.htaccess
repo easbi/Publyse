@@ -5,6 +5,17 @@
 
     RewriteEngine On
 
+    # Alamat lama /publyse/public/... dialihkan permanen ke /publyse/...
+    # Aturan ditaruh di sini karena folder ini yang menangani alamat
+    # lama. Path dipertahankan, jadi link bukti KHI lama
+    # /publyse/public/publications/{id}/summary dan PDF lama
+    # /publyse/public/storage/documents/... tetap sampai.
+    # /publyse/publications tidak ikut teralihkan.
+    RewriteCond %{REQUEST_URI} ^/publyse/public/?$
+    RewriteRule ^ /publyse [R=301,L]
+    RewriteCond %{REQUEST_URI} ^/publyse/public/(.+)$
+    RewriteRule ^ /publyse/%1 [R=301,L]
+
     # Handle Authorization Header
     RewriteCond %{HTTP:Authorization} .
     RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
